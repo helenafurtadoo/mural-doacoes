@@ -24,7 +24,6 @@ def carregar_usuario(id_do_usuario):
 @app.route("/")
 @login_required
 def inicio():
-    # Vitrine: doações de OUTRAS pessoas, só "disponível" e "reservado", da mais nova para a mais antiga
     consulta = (
         db.select(Doacao)
         .where(
