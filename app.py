@@ -24,6 +24,8 @@ def carregar_usuario(id_do_usuario):
 @app.route("/")
 @login_required
 def inicio():
+    categoria = request.args.get("categoria", "")  # "" => se o parametro nao estiver, vira texto vazio, em vez de quebrar
+    regiao = request.args.get("regiao", "")
     consulta = (
         db.select(Doacao)
         .where(
@@ -32,8 +34,19 @@ def inicio():
         )
         .order_by(Doacao.data_criacao.desc())
     )
+    if categoria in CATEGORIAS:
+        consulta = consulta.where(Doacao.categoria == categoria)
+    if regiao in REGIOES:
+        consulta = consulta.where(Doacao.regiao == regiao)
     doacoes = db.session.execute(consulta).scalars().all()  # aqui a consulta é executada de fato
-    return render_template("inicio.html", doacoes=doacoes)
+    return render_template(
+        "inicio.html",
+        doacoes=doacoes,
+        categorias=CATEGORIAS,
+        regioes=REGIOES,
+        categoria_selecionada=categoria,
+        regiao_selecionada=regiao,
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
