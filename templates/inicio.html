@@ -12,6 +12,27 @@
     <a href="{{ url_for('logout') }}">Sair</a>
 
     <h1>Vitrine</h1>
+    <form method="GET" action="{{ url_for('inicio') }}">
+      <label for="categoria">Filtrar por categoria:</label>
+      <select name="categoria" id="categoria">
+        <option value="">Todas</option>
+        {% for cat in categorias %}
+        <option value="{{ cat }}" {% if cat == categoria_selecionada %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="regiao">Filtrar por região:</label>
+      <select name="regiao" id="regiao">
+        <option value="">Todas</option>
+        {% for reg in regioes %}
+        <option value="{{ reg }}" {% if reg == regiao_selecionada %}selected{% endif %}>{{ reg }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Filtrar</button>
+      <a href="{{ url_for('inicio') }}">Limpar filtros</a>
+    </form>
+
     {% if doacoes %}
     <ul>
       {% for doacao in doacoes %}
@@ -42,7 +63,7 @@
       {% endfor %}
     </ul>
     {% else %}
-    <p>Nenhuma doação disponível no momento.</p>
+    <p>Nenhuma doação encontrada.</p>
     {% endif %}
   </body>
 </html>
