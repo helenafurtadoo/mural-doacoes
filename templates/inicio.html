@@ -1,14 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Início</title>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vitrine</title>
+  </head>
+  <body>
     <p>Logada como {{ current_user.nome }}</p>
     <a href="{{ url_for('publicar_doacao') }}">Publicar doação</a>
     <a href="{{ url_for('minhas_doacoes') }}">Minhas doações</a>
     <a href="{{ url_for('logout') }}">Sair</a>
-</body>
+
+    <h1>Vitrine</h1>
+    {% if doacoes %}
+    <ul>
+      {% for doacao in doacoes %}
+      <li>
+        {% if doacao.foto_caminho %}
+        <img
+          src="{{ url_for('static', filename=doacao.foto_caminho) }}"
+          alt="Foto de {{ doacao.titulo }}"
+          width="150"
+        />
+        {% endif %} 
+        <h2>{{ doacao.titulo }}</h2>
+        {% if doacao.status == "reservado" %}
+        <strong>Reservado</strong>
+        {% else %}
+        <span>Disponível</span>
+        {% endif %}
+        <p>{{ doacao.descricao }}</p>
+        <p>
+          {{ doacao.categoria }} - {{ doacao.estado_conservacao }} - {{
+          doacao.regiao }}
+        </p>
+        {% if doacao.ponto_referencia %}
+        <p>Ponto de referência: {{ doacao.ponto_referencia }}</p>
+        {% endif %}
+        <p>Publicado em: {{ doacao.data_criacao.strftime('%d/%m/%Y') }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Nenhuma doação disponível no momento.</p>
+    {% endif %}
+  </body>
 </html>

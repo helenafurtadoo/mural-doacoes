@@ -24,7 +24,18 @@ def carregar_usuario(id_do_usuario):
 @app.route("/")
 @login_required
 def inicio():
-    return render_template("inicio.html") 
+    # Vitrine: doações de OUTRAS pessoas, só "disponível" e "reservado", da mais nova para a mais antiga
+    consulta = (
+        db.select(Doacao)
+        .where(
+            Doacao.doador_id != current_user.id,
+            Doacao.status.in_(["disponível", "reservado"]),
+        )
+        .order_by(Doacao.data_criacao.desc())
+    )
+    doacoes = db.session.execute(consulta).scalars().all()  # aqui a consulta é executada de fato
+    return render_template("inicio.html", doacoes=doacoes)
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -182,7 +193,7 @@ def minhas_doacoes():
         .where(Doacao.doador_id == current_user.id, Doacao.status != "removida")
         .order_by(Doacao.data_criacao.desc())
     )
-    doacoes = db.session.execute(consulta).scalars().all()  # .scalars() devolve objetos Doacao, .all() junta numa lista
+    doacoes = db.session.execute(consulta).scalars().all()# .scalars() devolve objetos Doacao, .all() junta numa lista
     return render_template("minhas_doacoes.html", doacoes=doacoes)
 
 
