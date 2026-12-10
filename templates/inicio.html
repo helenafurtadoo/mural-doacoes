@@ -12,6 +12,10 @@
     <a href="{{ url_for('logout') }}">Sair</a>
 
     <h1>Vitrine</h1>
+    {% for mensagem in get_flashed_messages() %}
+    <p><strong>{{ mensagem }}</strong></p>
+    {% endfor %}
+
     <form method="GET" action="{{ url_for('inicio') }}">
       <label for="categoria">Filtrar por categoria:</label>
       <select name="categoria" id="categoria">
@@ -59,6 +63,16 @@
         <p>Ponto de referência: {{ doacao.ponto_referencia }}</p>
         {% endif %}
         <p>Publicado em: {{ doacao.data_criacao.strftime('%d/%m/%Y') }}</p>
+        <p>Pessoas interessadas: {{ doacao.contar_interessados() }}</p>
+        {% if doacao.status == "reservado" %}
+        <button type="button" disabled>Reservado</button>
+        {% elif doacao.id in meus_interesses %}
+        <p>Você já demonstrou interesse.</p>
+        {% else %}
+        <form method="POST" action="{{ url_for('registrar_interesse', doacao_id=doacao.id) }}">
+          <button type="submit">Tenho interesse</button>
+        </form>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>

@@ -10,3 +10,5 @@ EXTENSOES_FOTO = ["jpg", "jpeg", "png"]
 STATUS_INTERESSE = ["pendente", "lista de espera", "aceito", "cancelado", "encerrado", "concluído"]
 
 STATUS_INTERESSE_ATIVOS = ["pendente", "lista de espera", "aceito"]
+
+LIMITE_INTERESSES = 5
