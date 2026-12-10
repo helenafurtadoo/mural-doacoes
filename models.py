@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 from flask_login import UserMixin
+from constantes import STATUS_INTERESSE_ATIVOS
 
 db = SQLAlchemy()
 
@@ -32,6 +33,9 @@ class Doacao(db.Model):
     data_criacao = db.Column(db.DateTime, nullable=False, default=datetime.now)
     doador = db.relationship("Usuario", back_populates="doacoes") 
     interesses = db.relationship("Interesse", back_populates="doacao")
+
+    def contar_interessados(self):
+        return sum(1 for interesse in self.interesses if interesse.status in STATUS_INTERESSE_ATIVOS)
 
 
 class Interesse(db.Model):

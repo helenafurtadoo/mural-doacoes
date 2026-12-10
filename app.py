@@ -1,7 +1,7 @@
 import os, uuid
-from flask import Flask, render_template, request, redirect, url_for, abort
-from constantes import REGIOES, CATEGORIAS, ESTADO_CONSERVACAO, EXTENSOES_FOTO
-from models import db, Usuario, Doacao
+from flask import Flask, render_template, request, redirect, url_for, abort, flash
+from constantes import REGIOES, CATEGORIAS, ESTADO_CONSERVACAO, EXTENSOES_FOTO, STATUS_INTERESSE_ATIVOS, LIMITE_INTERESSES
+from models import db, Usuario, Doacao, Interesse
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -39,6 +39,7 @@ def inicio():
     if regiao in REGIOES:
         consulta = consulta.where(Doacao.regiao == regiao)
     doacoes = db.session.execute(consulta).scalars().all()  # aqui a consulta é executada de fato
+    meus_interesses = {i.doacao_id for i in current_user.interesses if i.status in STATUS_INTERESSE_ATIVOS}
     return render_template(
         "inicio.html",
         doacoes=doacoes,
@@ -46,6 +47,7 @@ def inicio():
         regioes=REGIOES,
         categoria_selecionada=categoria,
         regiao_selecionada=regiao,
+        meus_interesses=meus_interesses,
     )
 
 
@@ -269,6 +271,36 @@ def apagar_doacao(doacao_id):
     doacao.status = "removida"
     db.session.commit()
     return redirect(url_for("minhas_doacoes"))
+
+
+@app.route("/doacoes/<int:doacao_id>/interesse", methods=["POST"])
+@login_required
+def registrar_interesse(doacao_id):
+    doacao = db.session.get(Doacao, doacao_id)
+    if doacao is None or doacao.status == "removida":
+        abort(404)
+    if doacao.doador_id == current_user.id:
+        abort(403)  # interesse na própria doação
+    if doacao.status != "disponível":
+        abort(403)  # reservada ou doada: a tela nem mostra o botão
+
+    meus_ativos = [i for i in current_user.interesses if i.status in STATUS_INTERESSE_ATIVOS]
+
+    # RN9: no máximo um interesse ativo por pessoa em cada doação
+    if any(i.doacao_id == doacao.id for i in meus_ativos):
+        flash("Você já demonstrou interesse nesta doação.")
+        return redirect(url_for("inicio"))
+
+    # RN2: no máximo LIMITE_INTERESSES interesses ativos por pessoa
+    if len(meus_ativos) >= LIMITE_INTERESSES:
+        flash(f"Você já tem {LIMITE_INTERESSES} interesses ativos. Cancele um para demonstrar interesse em outra doação.")
+        return redirect(url_for("inicio"))
+
+    interesse = Interesse(interessado=current_user, doacao=doacao)
+    db.session.add(interesse)
+    db.session.commit()
+    flash(f"Interesse registrado em \"{doacao.titulo}\".")
+    return redirect(url_for("inicio"))
 
 
 if __name__ == "__main__":
