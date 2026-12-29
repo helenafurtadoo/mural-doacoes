@@ -303,6 +303,20 @@ def registrar_interesse(doacao_id):
     return redirect(url_for("inicio"))
 
 
+@app.route("/interesses/enviados")
+@login_required
+def interesses_enviados():
+    # Todos os interesses da pessoa logada, em qualquer status (RF16), do mais novo para o mais antigo.
+    # Os de doações removidas continuam na lista: o template mostra o aviso.
+    consulta = (
+        db.select(Interesse)
+        .where(Interesse.interessado_id == current_user.id)
+        .order_by(Interesse.data_criacao.desc())
+    )
+    interesses = db.session.execute(consulta).scalars().all()  # .scalars() devolve objetos Interesse
+    return render_template("interesses_enviados.html", interesses=interesses)
+
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()

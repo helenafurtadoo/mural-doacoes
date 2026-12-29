@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Interesses Enviados</title>
+</head>
+<body>
+    <h1>Interesses Enviados</h1>
+    {% if interesses %}
+        <ul>
+            {% for interesse in interesses %}
+                <li>
+                    {% if interesse.doacao.foto_caminho %}
+                        <img src="{{ url_for('static', filename=interesse.doacao.foto_caminho) }}" alt="Foto da doação" width="150">
+                    {% endif %}
+                    <strong>{{ interesse.doacao.titulo }}</strong> - {{ interesse.doacao.categoria }} - {{ interesse.doacao.regiao }}
+                    <p>Status do interesse: {{ interesse.status }}</p>
+                    <p>Interesse em: {{ interesse.data_criacao.strftime('%d/%m/%Y') }}</p>
+                    {% if interesse.doacao.status == "removida" %}
+                        <p>Esta doação foi removida pelo doador.</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Você ainda não demonstrou interesse em nenhuma doação.</p>
+    {% endif %}
+    <a href="{{ url_for('inicio') }}">Voltar para o início</a>
+</body>
+</html>
